@@ -160,6 +160,11 @@ function isHidden(parameter: ReportParameter): boolean {
 	return hidden === true || hidden === "true";
 }
 
+function isMultiList(parameter: ReportParameter): boolean {
+	const multiList = parameter.attributes?.["input.multiList"];
+	return multiList === true || multiList === "true";
+}
+
 // A report needs the parameter dialog only if there is something to choose:
 // at least one visible parameter or more than one output format.
 function hasOptions(report: ReportSet): boolean {
@@ -413,6 +418,26 @@ function ParameterInput({
 	const label = parameter.displayName ?? parameter.name;
 
 	const listSelection = getListSelection(parameter);
+	if (listSelection && !isMultiList(parameter)) {
+		// A single choice is a dropdown, like the output format.
+		const known = listSelection.some(([, optionValue]) => optionValue === value);
+		return (
+			<TextField
+				select
+				label={label}
+				value={known ? value : ""}
+				onChange={(e) => onChange(e.target.value)}
+				required={parameter.mandatory}
+				helperText={parameter.displayDescription ?? parameter.description}
+			>
+				{listSelection.map(([optionLabel, optionValue]) => (
+					<MenuItem key={optionValue} value={optionValue}>
+						{optionLabel}
+					</MenuItem>
+				))}
+			</TextField>
+		);
+	}
 	if (listSelection) {
 		// The value is a comma-separated string; each pick becomes a removable chip.
 		const options = listSelection.map(([optionLabel, optionValue]) => ({
