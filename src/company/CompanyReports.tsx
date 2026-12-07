@@ -199,6 +199,11 @@ async function generateReportFile(
 		return true;
 	} catch (e) {
 		const detail = e instanceof Error ? e.message : "";
+		// the report message in the report language (e.g. no future data) instead of the report
+		if ((e as { status?: number })?.status === 422 && detail) {
+			toast("warning", "{{message}}", { message: detail });
+			return false;
+		}
 		toast(
 			"error",
 			detail
