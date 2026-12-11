@@ -326,7 +326,9 @@ function createRouteDataView(path, getData) {
 				? getEmployeeCases(params, "ED")
 				: getCompanyCases(params, "CD");
 			const [values, valueCounts, dataCases] = await Promise.all([
-				getCurrentValues(params),
+				getOpenPayrunPeriod(params, false).then((period) =>
+					getCurrentValues(params, period?.periodEnd),
+				),
 				getCaseValueCount(params, 2),
 				dataCasesPromise,
 			]);
