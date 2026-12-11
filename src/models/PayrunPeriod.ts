@@ -32,6 +32,7 @@ export type PayrunPeriod = {
 	id: IdType;
 	entries: Array<PayrunPeriodEntry>;
 	periodStart: Date;
+	periodEnd: Date;
 	periodStatus: "Open" | "Closed";
 	processingStatus: "Complete" | "ReadyToGenerate" | "Processing";
 };

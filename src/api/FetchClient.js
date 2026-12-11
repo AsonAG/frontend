@@ -582,9 +582,11 @@ export function getCaseValueCount(routeParams, minCount) {
 		.withQueryParam("minCount", minCount)
 		.fetchJson();
 }
-export function getCurrentValues(routeParams) {
+export function getCurrentValues(routeParams, valueDate) {
 	const caseType = routeParams.employeeId ? "Employee" : "Company";
 	return new FetchRequestBuilder(timeValuesUrl, routeParams)
+		.withQueryParam("valueDate", valueDate)
+		.withQueryParam("evaluationDateFallback", "Now")
 		.withQueryParam("employeeId", routeParams.employeeId)
 		.withQueryParam("caseType", caseType)
 		.withQueryParam("substituteLookupCodes", true)
@@ -747,10 +749,10 @@ export function getPreviousPayrunPeriod(routeParams, payrunPeriodStart) {
 export function getPayrunPeriod(routeParams) {
 	return new FetchRequestBuilder(payrunPeriodUrl, routeParams).fetchJson();
 }
-export function getOpenPayrunPeriod(routeParams) {
+export function getOpenPayrunPeriod(routeParams, loadRelated = true) {
 	return new FetchRequestBuilder(payrunPeriodsUrl, routeParams)
 		.withQueryParam("filter", "PeriodStatus eq 'Open'")
-		.withQueryParam("loadRelated", "true")
+		.withQueryParam("loadRelated", loadRelated)
 		.fetchSingle();
 }
 
