@@ -586,6 +586,7 @@ export function getCurrentValues(routeParams, valueDate) {
 	const caseType = routeParams.employeeId ? "Employee" : "Company";
 	return new FetchRequestBuilder(timeValuesUrl, routeParams)
 		.withQueryParam("valueDate", valueDate)
+		.withQueryParam("evaluationDateFallback", "Now")
 		.withQueryParam("employeeId", routeParams.employeeId)
 		.withQueryParam("caseType", caseType)
 		.withQueryParam("substituteLookupCodes", true)
