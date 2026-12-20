@@ -63,14 +63,10 @@ export const userAtom = atom((get) => {
 	const _ = get(authUserAtom); // subscribe to the value
 	return getUser();
 });
-export const unwrappedUserAtom = unwrap(userAtom, (prev) => prev ?? null);
-export const userCultureAtom = unwrap(
-	atom(async (get) => {
-		const user = await get(userAtom);
-		return getSupportedCulture(user?.culture);
-	}),
-	(prev) => prev ?? null,
-);
+export const userCultureAtom = atom(async (get) => {
+	const user = await get(userAtom);
+	return getSupportedCulture(user?.culture);
+});
 
 export const userMembershipAtom = atom(async (get) => {
 	const orgId = get(orgIdAtom);
