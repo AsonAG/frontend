@@ -21,7 +21,7 @@ import { DatePicker } from "../components/DatePicker";
 import { getDatePickerVariant } from "../components/case/field/value/FieldValueDateComponent";
 import { useAtomValue } from "jotai";
 import { buildPayrollReport, generatePayrollReport } from "../api/FetchClient";
-import { toast, unwrappedUserAtom } from "../utils/dataAtoms";
+import { toast, userAtom } from "../utils/dataAtoms";
 import { Language } from "../models/Language";
 
 type ReportParameter = {
@@ -53,7 +53,7 @@ type LoaderData = {
 // The report content language is part of the report request and comes from the
 // logged-in user, not from the UI translation.
 function useReportLanguage(): Language {
-	const user = useAtomValue(unwrappedUserAtom);
+	const user = useAtomValue(userAtom);
 	return user?.language ?? "German";
 }
 

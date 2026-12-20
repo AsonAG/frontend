@@ -14,7 +14,7 @@ import { useAtom, useAtomValue } from "jotai";
 import { localUserEmailAtom } from "../../auth/getUser";
 import {
 	toast,
-	unwrappedUserAtom,
+	userAtom,
 	userCultureAtom,
 	userInformationAtom,
 } from "../../utils/dataAtoms";
@@ -101,7 +101,7 @@ function UserInformation() {
 		name: t("User does not exist!"),
 		email: "<MISSING EMAIL>",
 	};
-	const user = useAtomValue(unwrappedUserAtom);
+	const user = useAtomValue(userAtom);
 	const userCulture = useAtomValue(userCultureAtom);
 
 	const onUpdateLanguage = async (lang) => {
@@ -151,7 +151,7 @@ function UserInformation() {
 			</Stack>
 			<LanguagePicker
 				label={t("Language")}
-				language={user.language}
+				language={user?.language ?? ""}
 				onChange={onUpdateLanguage}
 				variant="standard"
 			/>
