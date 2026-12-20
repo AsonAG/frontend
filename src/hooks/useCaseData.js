@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useMemo } from "react";
 import { buildCase, addCase } from "../api/FetchClient";
+import { toast } from "../utils/dataAtoms";
 
 function mapCase(_case, attachments) {
 	return {
@@ -74,25 +75,41 @@ export function useCaseData(params, payroll) {
 		return caseChangeSetup;
 	}
 
+	function showError(message, messageArgs) {
+		if (caseData) {
+			// keep the form, so that the user does not lose their input
+			toast("error", message, messageArgs);
+		} else {
+			setFatalError({ message, messageArgs });
+		}
+	}
+
+	function showUnexpectedError(traceId) {
+		if (traceId) {
+			showError("Something went wrong. (Trace ID {{traceId}})", { traceId });
+		} else {
+			showError("Something went wrong.");
+		}
+	}
+
 	async function handleError(caseResponse) {
 		if (caseResponse.status === 404) {
-			setFatalError(
-				new Error("The event does not exist or you do not have permission."),
-			);
+			showError("The event does not exist or you do not have permission.");
 			return;
 		}
-		const response = await caseResponse.json();
-		if (caseResponse.status >= 400 && caseResponse.status < 500) {
-			if (typeof response === "string") {
-				setCaseErrors([response]);
-			} else {
-				const errors = Object.entries(response.errors).flatMap((entry) =>
-					entry[1].flatMap((e) => `${entry[0]}: ${e}`),
-				);
-				setCaseErrors(errors);
-			}
+		// the body is not guaranteed to be JSON (e.g. errors from a proxy)
+		const response = await caseResponse.json().catch(() => null);
+		if (caseResponse.status >= 500) {
+			showUnexpectedError(response?.traceId);
+		} else if (response && typeof response === "string") {
+			setCaseErrors([response]);
+		} else if (response?.errors) {
+			const errors = Object.entries(response.errors).flatMap((entry) =>
+				entry[1].flatMap((e) => `${entry[0]}: ${e}`),
+			);
+			setCaseErrors(errors);
 		} else {
-			setFatalError(new Error("Something went wrong."));
+			showUnexpectedError(response?.traceId);
 		}
 	}
 
@@ -102,7 +119,7 @@ export function useCaseData(params, payroll) {
 			setCaseData(await caseResponse.json());
 			setCaseErrors([]);
 		} else {
-			handleError(caseResponse);
+			await handleError(caseResponse);
 		}
 	}
 
@@ -113,7 +130,7 @@ export function useCaseData(params, payroll) {
 			if (caseResponse.ok) {
 				onCaseAdded();
 			} else {
-				handleError(caseResponse);
+				await handleError(caseResponse);
 			}
 		} finally {
 			setSubmitting(false);
