@@ -249,6 +249,8 @@ const translations = {
 		"The event does not exist or you do not have permission.":
 			"L'evento non esiste o non hai le autorizzazioni.",
 		"Something went wrong.": "Qualcosa è andato storto.",
+		"Something went wrong. (Trace ID {{traceId}})":
+			"Qualcosa è andato storto. (Trace ID {{traceId}})",
 		"Show reason in payslip": "Mostra nota sulla busta paga",
 		"Copy wage type": "Copia tipo di retribuzione",
 		"Update wage type": "Aggiorna tipo di retribuzione",
