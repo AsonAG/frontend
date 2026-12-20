@@ -18,12 +18,6 @@ function mapCase(_case, attachments) {
 	};
 }
 
-function isProblemDetails(response) {
-	return !!response.headers
-		.get("Content-Type")
-		?.includes("application/problem+json");
-}
-
 export function useCaseData(params, payroll) {
 	const attachments = useRef({});
 	const [caseData, setCaseData] = useState(null);
@@ -103,11 +97,8 @@ export function useCaseData(params, payroll) {
 			showError("The event does not exist or you do not have permission.");
 			return;
 		}
-		// server errors only have a JSON body if they are problem details
-		const response =
-			caseResponse.status < 500 || isProblemDetails(caseResponse)
-				? await caseResponse.json().catch(() => null)
-				: null;
+		// the body is not guaranteed to be JSON (e.g. errors from a proxy)
+		const response = await caseResponse.json().catch(() => null);
 		if (caseResponse.status >= 500) {
 			showUnexpectedError(response?.traceId);
 		} else if (response && typeof response === "string") {
