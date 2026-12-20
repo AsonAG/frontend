@@ -68,7 +68,9 @@ function CaseForm() {
 	const renderFieldPeriods = caseData?.periodInputMode === "Individual";
 	let content = null;
 	if (fatalError) {
-		content = <Typography>{t(fatalError.message)}</Typography>;
+		content = (
+			<Typography>{t(fatalError.message, fatalError.messageArgs)}</Typography>
+		);
 	} else if (loading) {
 		content = <Loading />;
 	} else {
@@ -94,25 +96,29 @@ function CaseForm() {
 							direction="row"
 							flexWrap="wrap"
 						>
-							<CaseReason
-								reason={reason}
-								setReason={setReason}
-								reasonCanBeIncludedInPayslip={reasonCanBeIncludedInPayslip}
-								includeReasonInPayslip={includeReasonInPayslip}
-								setIncludeReasonInPayslip={setIncludeReasonInPayslip}
-							/>
-							<PeriodPicker
-								variant={
-									caseData.attributes?.["input.datePicker"] === "month"
-										? "month-short"
-										: "standard"
-								}
-								inputMode={caseData.periodInputMode}
-								startDate={startDate}
-								setStartDate={setStartDate}
-								endDate={endDate}
-								setEndDate={setEndDate}
-							/>
+							{caseData && (
+								<>
+									<CaseReason
+										reason={reason}
+										setReason={setReason}
+										reasonCanBeIncludedInPayslip={reasonCanBeIncludedInPayslip}
+										includeReasonInPayslip={includeReasonInPayslip}
+										setIncludeReasonInPayslip={setIncludeReasonInPayslip}
+									/>
+									<PeriodPicker
+										variant={
+											caseData.attributes?.["input.datePicker"] === "month"
+												? "month-short"
+												: "standard"
+										}
+										inputMode={caseData.periodInputMode}
+										startDate={startDate}
+										setStartDate={setStartDate}
+										endDate={endDate}
+										setEndDate={setEndDate}
+									/>
+								</>
+							)}
 							<CaseFormButtons
 								onSubmit={handleSubmit}
 								backPath={redirectPath}
