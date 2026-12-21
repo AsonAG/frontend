@@ -27,30 +27,59 @@ export function XmlView({ title, base64content }: XmlViewProps) {
 	);
 }
 
-const xlstTemplate = `
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <xsl:output omit-xml-declaration="yes" indent="yes"/>
-
-  <xsl:template match="node()|@*">
-    <xsl:copy>
-      <xsl:apply-templates select="node()|@*"/>
-    </xsl:copy>
-  </xsl:template>
-</xsl:stylesheet>`;
+const INDENT = "  ";
 
 function prettifyXml(sourceXml: string) {
 	if (!sourceXml) {
 		return "";
 	}
-	var xmlDoc = new DOMParser().parseFromString(sourceXml, "application/xml");
-	var xsltDoc = new DOMParser().parseFromString(
-		xlstTemplate,
-		"application/xml",
-	);
+	const xmlDoc = new DOMParser().parseFromString(sourceXml, "application/xml");
+	if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+		// malformed XML: show the document as is instead of the parser error
+		return sourceXml;
+	}
+	if (xmlDoc.documentElement) {
+		indentElement(xmlDoc.documentElement, 0);
+	}
+	const serializer = new XMLSerializer();
+	// serializing the nodes individually omits the XML declaration
+	return Array.from(xmlDoc.childNodes)
+		.map((node) => serializer.serializeToString(node))
+		.join("\n");
+}
 
-	var xsltProcessor = new XSLTProcessor();
-	xsltProcessor.importStylesheet(xsltDoc);
-	var resultDoc = xsltProcessor.transformToDocument(xmlDoc);
-	var resultXml = new XMLSerializer().serializeToString(resultDoc);
-	return resultXml;
+function indentElement(element: Element, depth: number) {
+	const children = Array.from(element.childNodes);
+	// whitespace is significant next to text, so leave such elements untouched
+	if (
+		children.every(isWhitespaceText) ||
+		children.some((node) => isText(node) && !isWhitespaceText(node)) ||
+		element.getAttribute("xml:space") === "preserve"
+	) {
+		return;
+	}
+	const doc = element.ownerDocument;
+	const lineBreak = "\n" + INDENT.repeat(depth);
+	for (const child of children) {
+		if (isWhitespaceText(child)) {
+			element.removeChild(child);
+			continue;
+		}
+		element.insertBefore(doc.createTextNode(lineBreak + INDENT), child);
+		if (child.nodeType === Node.ELEMENT_NODE) {
+			indentElement(child as Element, depth + 1);
+		}
+	}
+	element.appendChild(doc.createTextNode(lineBreak));
+}
+
+function isText(node: Node) {
+	return (
+		node.nodeType === Node.TEXT_NODE ||
+		node.nodeType === Node.CDATA_SECTION_NODE
+	);
+}
+
+function isWhitespaceText(node: Node) {
+	return node.nodeType === Node.TEXT_NODE && !node.nodeValue?.trim();
 }
