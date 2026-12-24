@@ -824,9 +824,24 @@ export async function generatePayrollReport(
 		.fetch();
 	if (!response.ok) {
 		const text = await response.text();
-		throw new Error(text || `Report generation failed (${response.status})`);
+		const error = new Error(
+			parseMessage(text) || `Report generation failed (${response.status})`,
+		);
+		// 422: the report message, e.g. no data for the selection
+		error.status = response.status;
+		throw error;
 	}
 	return response.json();
+}
+
+// A message string may come JSON encoded ("...").
+function parseMessage(text) {
+	try {
+		const message = JSON.parse(text);
+		return typeof message === "string" ? message : text;
+	} catch {
+		return text;
+	}
 }
 
 export function buildCase(routeParams, caseChangeSetup) {
